@@ -20,6 +20,17 @@ uvicorn app.main:app --reload
 
 Open <http://127.0.0.1:8000>. Swagger documentation is at <http://127.0.0.1:8000/docs>.
 
+## Database migrations
+
+The app does not create or alter tables at startup. Apply Alembic migrations to both `DATABASE_URL` and `DEMO_DATABASE_URL` before starting the server:
+
+```powershell
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+Alembic reads both URLs from the environment or `.env`. Existing SQLite databases are upgraded in place; migrations preserve existing tables and rows. Keep a backup before applying schema changes.
+
 The separate product landing page is available at <http://127.0.0.1:8000/landing/>. Its dashboard links continue to open the existing interview application at the root URL.
 
 ## Configuration

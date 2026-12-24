@@ -1,15 +1,17 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from app.core.config import get_settings
+from app.core.config import get_settings, normalize_database_url
 
 
 settings = get_settings()
-connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-engine = create_engine(settings.database_url, connect_args=connect_args)
+database_url = normalize_database_url(settings.database_url)
+connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+engine = create_engine(database_url, connect_args=connect_args)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
-demo_connect_args = {"check_same_thread": False} if settings.demo_database_url.startswith("sqlite") else {}
-demo_engine = create_engine(settings.demo_database_url, connect_args=demo_connect_args)
+demo_database_url = normalize_database_url(settings.demo_database_url)
+demo_connect_args = {"check_same_thread": False} if demo_database_url.startswith("sqlite") else {}
+demo_engine = create_engine(demo_database_url, connect_args=demo_connect_args)
 DemoSessionLocal = sessionmaker(bind=demo_engine, autoflush=False, autocommit=False)
 
 

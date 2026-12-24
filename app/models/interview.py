@@ -16,8 +16,9 @@ class InterviewSession(Base):
     current_question_index: Mapped[int] = mapped_column(Integer, default=0)
     rubric_version: Mapped[str] = mapped_column(String, default="rubric-v1")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(
+    updated_at: Mapped[datetime | None] = mapped_column(
         DateTime,
+        nullable=True,
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
     )

@@ -7,9 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
-from app.db.base import Base
-from app.db.session import engine, demo_engine, get_db, SessionLocal
-import app.models
+from app.db.session import SessionLocal
 from app.models.auth import AuthSession
 from app.auth import AccessContext, authorize_candidate, get_work_db, require_csrf
 from app.models.candidate import Candidate
@@ -17,48 +15,6 @@ from app.api.routes import candidates, resumes, interviews, results
 from app.api.routes import auth as auth_routes
 from app.services.demo_cleanup import cleanup_demo_session
 from app.auth import AUTH_COOKIE, parse_cookie, utcnow
-
-
-def ensure_sqlite_columns() -> None:
-    with engine.begin() as connection:
-        candidate_columns = {
-            row[1] for row in connection.exec_driver_sql("PRAGMA table_info(candidates)").all()
-        }
-        if "user_id" not in candidate_columns:
-            connection.exec_driver_sql("ALTER TABLE candidates ADD COLUMN user_id VARCHAR")
-        if "guest_session_id" not in candidate_columns:
-            connection.exec_driver_sql("ALTER TABLE candidates ADD COLUMN guest_session_id VARCHAR")
-        session_columns = {
-            row[1] for row in connection.exec_driver_sql("PRAGMA table_info(interview_sessions)").all()
-        }
-        if "updated_at" not in session_columns:
-            connection.exec_driver_sql(
-                "ALTER TABLE interview_sessions ADD COLUMN updated_at DATETIME"
-            )
-            connection.exec_driver_sql(
-                "UPDATE interview_sessions SET updated_at = COALESCE(created_at, CURRENT_TIMESTAMP)"
-            )
-            connection.exec_driver_sql(
-                "UPDATE interview_sessions SET updated_at = COALESCE(created_at, CURRENT_TIMESTAMP)"
-            )
-    with demo_engine.begin() as connection:
-        candidate_columns = {
-            row[1] for row in connection.exec_driver_sql("PRAGMA table_info(candidates)").all()
-        }
-        if "user_id" not in candidate_columns:
-            connection.exec_driver_sql("ALTER TABLE candidates ADD COLUMN user_id VARCHAR")
-        if "guest_session_id" not in candidate_columns:
-            connection.exec_driver_sql("ALTER TABLE candidates ADD COLUMN guest_session_id VARCHAR")
-        session_columns = {
-            row[1] for row in connection.exec_driver_sql("PRAGMA table_info(interview_sessions)").all()
-        }
-        if "updated_at" not in session_columns:
-            connection.exec_driver_sql(
-                "ALTER TABLE interview_sessions ADD COLUMN updated_at DATETIME"
-            )
-            connection.exec_driver_sql(
-                "UPDATE interview_sessions SET updated_at = COALESCE(created_at, CURRENT_TIMESTAMP)"
-            )
 
 
 async def cleanup_expired_sessions() -> None:
@@ -74,11 +30,6 @@ async def cleanup_expired_sessions() -> None:
             db.commit()
         finally:
             db.close()
-
-
-Base.metadata.create_all(bind=engine)
-Base.metadata.create_all(bind=demo_engine)
-ensure_sqlite_columns()
 
 
 @asynccontextmanager

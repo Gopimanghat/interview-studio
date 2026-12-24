@@ -2,6 +2,7 @@ import os
 import sys
 import tempfile
 import uuid
+from pathlib import Path
 
 import httpx
 import pytest
@@ -16,6 +17,15 @@ os.environ["DEMO_DATABASE_URL"] = f"sqlite:///{_test_database_path}/demo.db"
 os.environ["GROQ_API_KEY"] = ""
 os.environ["BEY_API_KEY"] = ""
 os.environ["BEY_AGENT_ID"] = ""
+
+
+@pytest.fixture(scope="session", autouse=True)
+def migrate_temporary_test_databases():
+    from alembic import command
+    from alembic.config import Config
+
+    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    command.upgrade(config, "head")
 
 
 @pytest.fixture(autouse=True)
