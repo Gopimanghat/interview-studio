@@ -1,13 +1,12 @@
-from fastapi.testclient import TestClient
-from app.main import app
 from app.db.session import SessionLocal
 from app.models.candidate import Candidate
 
-client = TestClient(app)
 
-
-def test_candidate_creation_and_validation():
-    response = client.post("/api/v1/candidates", json={"name": "Ada", "target_role": "Software Engineer"})
+def test_candidate_creation_and_validation(client):
+    response = client.post(
+        "/api/v1/candidates",
+        json={"name": "Ada", "target_role": "Software Engineer"},
+    )
     assert response.status_code == 201
     candidate_id = response.json()["id"]
     try:
@@ -26,7 +25,7 @@ def test_candidate_creation_and_validation():
             db.close()
 
 
-def test_candidate_onboarding_saves_name_then_role():
+def test_candidate_onboarding_saves_name_then_role(client):
     draft = client.post("/api/v1/candidates/draft", json={"name": "  Ada Lovelace  "})
     assert draft.status_code == 201
     candidate = draft.json()
@@ -58,12 +57,12 @@ def test_candidate_onboarding_saves_name_then_role():
             db.close()
 
 
-def test_unknown_session():
+def test_unknown_session(client):
     response = client.get("/api/v1/interviews/not-a-session")
     assert response.status_code == 404
 
 
-def test_avatar_status_is_safe_when_unconfigured(monkeypatch):
+def test_avatar_status_is_safe_when_unconfigured(client, monkeypatch):
     async def unavailable(self):
         return {"available": False, "message": "Video is not configured"}
 
