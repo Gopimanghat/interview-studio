@@ -163,7 +163,7 @@ function loadState() {
 let state = loadState();
 let busy = false;
 const welcomeMessage = "Hi! Welcome to Interview Studio. Let's get started. What's your name?";
-const onboarding = {step: "name", messages: [], typing: false, error: "", profile: null, warning: null};
+const onboarding = {step: "name", messages: [], typing: false, videoAvailabilityLoading: false, error: "", profile: null, warning: null};
 
 function save() {
   const pointer = {};
@@ -203,6 +203,18 @@ function renderOnboarding() {
       <p>${escapeHtml(message.text)}</p>
     </div>
   `).join("");
+  const modeOptions = onboarding.videoAvailabilityLoading ? "" : `
+    <div class="chat-mode-options">
+      <button class="mode-card" type="button" data-mode="text" ${busy ? "disabled" : ""}>
+        <span class="mode-icon" aria-hidden="true">Aa</span><h3>Text Interview</h3><p>Answer questions by typing. Ready on any device.</p><span class="mode-cta">Choose text practice →</span>
+      </button>
+      <button class="mode-card ${onboarding.avatarStatus?.available ? "" : "unavailable"}" type="button" data-mode="video" ${busy || !onboarding.avatarStatus?.available ? "disabled" : ""}>
+        <span class="mode-icon" aria-hidden="true">◉</span><h3>Video Interview</h3><p>${escapeHtml(onboarding.avatarStatus?.message || "Checking video availability...")}</p><span class="mode-cta">${onboarding.avatarStatus?.available ? "Choose video practice →" : "Text mode remains available"}</span>
+      </button>
+    </div>
+    ${onboarding.profile ? `<div class="profile resume-preview"><strong>Resume profile</strong><p>${escapeHtml(onboarding.profile.summary || "Your resume has been analyzed.")}</p><div class="tag-list">${(onboarding.profile.skills || []).slice(0, 8).map(skill => `<span class="tag">${escapeHtml(skill)}</span>`).join("")}</div></div>` : ""}
+    <button class="replace-resume" id="replace-resume" type="button" ${busy ? "disabled" : ""}>Upload a different resume</button>
+  `;
   const composer = onboarding.step === "name" ? `
     <form class="chat-composer" id="name-form">
       <label class="sr-only" for="candidate-name">Your name</label>
@@ -227,18 +239,8 @@ function renderOnboarding() {
       <label class="consent-check"><input type="checkbox" name="consent" required ${busy ? "disabled" : ""}><span>I consent to my resume being analyzed for interview practice.</span></label>
       <button class="button send-button" type="submit" ${busy ? "disabled" : ""}>${busy ? "Analyzing..." : "Upload resume"}</button>
     </form>
-  ` : onboarding.step === "mode" ? `
-    <div class="chat-mode-options">
-      <button class="mode-card" type="button" data-mode="text" ${busy ? "disabled" : ""}>
-        <span class="mode-icon" aria-hidden="true">Aa</span><h3>Text Interview</h3><p>Answer questions by typing. Ready on any device.</p><span class="mode-cta">Choose text practice →</span>
-      </button>
-      <button class="mode-card ${onboarding.avatarStatus?.available ? "" : "unavailable"}" type="button" data-mode="video" ${busy || !onboarding.avatarStatus?.available ? "disabled" : ""}>
-        <span class="mode-icon" aria-hidden="true">◉</span><h3>Video Interview</h3><p>${escapeHtml(onboarding.avatarStatus?.message || "Checking video availability...")}</p><span class="mode-cta">${onboarding.avatarStatus?.available ? "Choose video practice →" : "Text mode remains available"}</span>
-      </button>
-    </div>
-    ${onboarding.profile ? `<div class="profile resume-preview"><strong>Resume profile</strong><p>${escapeHtml(onboarding.profile.summary || "Your resume has been analyzed.")}</p><div class="tag-list">${(onboarding.profile.skills || []).slice(0, 8).map(skill => `<span class="tag">${escapeHtml(skill)}</span>`).join("")}</div></div>` : ""}
-    <button class="replace-resume" id="replace-resume" type="button" ${busy ? "disabled" : ""}>Upload a different resume</button>
-  ` : `<div class="chat-composer"><div class="status">Preparing your interview...</div></div>`;
+  ` : onboarding.step === "mode" ? modeOptions
+  : `<div class="chat-composer"><div class="status">Preparing your interview...</div></div>`;
 
   app.innerHTML = `
     <section class="onboarding-card" aria-label="Interview onboarding">
@@ -249,7 +251,8 @@ function renderOnboarding() {
       </header>
       <div class="chat-history" id="chat-history" aria-live="polite">
         ${messages}
-        ${onboarding.typing ? `<div class="chat-message ai-message typing-message"><span class="chat-avatar">AI</span><p aria-label="AI is typing"><i></i><i></i><i></i></p></div>` : ""}
+        ${onboarding.videoAvailabilityLoading ? `<div class="chat-message ai-message"><span class="chat-avatar">AI</span><p>Checking which interview modes are available...</p></div>` : ""}
+        ${onboarding.typing && !onboarding.videoAvailabilityLoading ? `<div class="chat-message ai-message typing-message"><span class="chat-avatar">AI</span><p aria-label="AI is typing"><i></i><i></i><i></i></p></div>` : ""}
         ${onboarding.uploadStatus ? `<div class="status chat-notice">${escapeHtml(onboarding.uploadStatus)}</div>` : ""}
         ${onboarding.warning ? `<div class="status chat-notice">${escapeHtml(onboarding.warning)}</div>` : ""}
       </div>
@@ -394,12 +397,15 @@ async function submitResume(event) {
     busy = false;
     onboarding.typing = false;
     onboarding.uploadStatus = "";
-    renderOnboarding();
-    if (onboarding.step === "mode") checkVideoAvailability();
+    if (onboarding.step === "mode") await checkVideoAvailability();
+    else renderOnboarding();
   }
 }
 
 async function checkVideoAvailability() {
+  onboarding.videoAvailabilityLoading = true;
+  onboarding.typing = true;
+  if (onboarding.step === "mode") renderOnboarding();
   try {
     onboarding.avatarStatus = await api("/api/v1/interviews/avatar-status");
   } catch (_) {
@@ -407,8 +413,11 @@ async function checkVideoAvailability() {
       available: false,
       message: "Video availability couldn't be verified. Text mode remains available."
     };
+  } finally {
+    onboarding.videoAvailabilityLoading = false;
+    onboarding.typing = false;
+    if (onboarding.step === "mode") renderOnboarding();
   }
-  if (onboarding.step === "mode") renderOnboarding();
 }
 
 async function selectInterviewMode(mode) {
@@ -498,8 +507,7 @@ async function resumeOnboarding() {
       {role: "ai", text: "How would you like to practice your interview?"}
     );
     onboarding.step = "mode";
-    renderOnboarding();
-    checkVideoAvailability();
+    await checkVideoAvailability();
   } catch (error) {
     onboarding.error = error.message;
     state.resumeId = null;
@@ -514,7 +522,9 @@ async function interviewScreen() {
   let session, question;
   try {
     session = await api(`/api/v1/interviews/${state.sessionId}`);
+    state.mode = session.mode;
     if (session.status === "completed") return resultsScreen();
+    if (session.mode === "video") return videoInterviewScreen();
     question = await api(`/api/v1/interviews/${state.sessionId}/current-question`);
   } catch (error) {
     app.innerHTML = card(`<h2>Interview unavailable</h2><div class="status error">${escapeHtml(error.message)}</div><div class="actions"><button class="button" onclick="location.reload()">Retry</button></div>`);
@@ -525,11 +535,7 @@ async function interviewScreen() {
   app.innerHTML = card(`
     <span class="step">Question ${question.question_number} of ${session.question_count}</span>
     <div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div>
-    <div class="chat-grid">
-      ${state.mode === "video" ? `<div class="avatar-panel"><div class="avatar-loading" id="avatar-status">Connecting to your Beyond Presence interviewer...</div><iframe id="avatar-frame" title="Beyond Presence interview avatar" allow="camera; microphone; fullscreen" allowfullscreen></iframe></div>` : ""}
-      <div class="question"><h3>${escapeHtml(question.category)} • ${escapeHtml(question.competency)}</h3><p>${escapeHtml(question.question_text)}</p></div>
-    </div>
-    ${state.mode === "video" ? `<p class="lead permission-note">The avatar may request microphone or camera access. You can deny permissions and continue answering in text.</p>` : ""}
+    <div class="question"><h3>${escapeHtml(question.category)} • ${escapeHtml(question.competency)}</h3><p>${escapeHtml(question.question_text)}</p></div>
     <form id="answer-form" style="margin-top:16px">
       <div class="field"><label for="answer">Your answer</label><textarea id="answer" name="answer" maxlength="10000" required placeholder="Describe your answer with a clear example when possible..."></textarea></div>
       <div class="actions"><button class="button danger" type="button" id="end">End interview</button><button class="button" type="submit" id="submit-answer">Submit answer</button></div>
@@ -566,20 +572,54 @@ async function interviewScreen() {
     if (!window.confirm("End this interview now and evaluate the answers submitted so far?")) return;
     completeScreen();
   };
-  if (state.mode === "video") {
-    api(`/api/v1/interviews/${state.sessionId}/avatar-session`, {method:"POST"}).then(data => {
-      const status=document.getElementById("avatar-status");
-      const frame=document.getElementById("avatar-frame");
-      if (data.available && frame) {
-        frame.src=data.url;
-        if (status) status.textContent = data.message;
-      } else if (status) {
-        status.textContent = data.message || "Avatar unavailable. Continue in text.";
-      }
-    }).catch(error => {
-      const status=document.getElementById("avatar-status");
-      if (status) status.textContent = `${error.message} Continue in text.`;
-    });
+}
+
+async function videoInterviewScreen() {
+  app.innerHTML = card(`
+    <div class="video-interview-card">
+      <div class="video-interview-heading">
+        <div><span class="step">Video interview</span><h2>Interview in progress</h2></div>
+        <span class="video-live-label"><span></span>Live</span>
+      </div>
+      <div class="avatar-panel video-avatar-panel">
+        <div class="avatar-loading" id="avatar-status" role="status">Connecting to your Beyond Presence interviewer...</div>
+        <iframe id="avatar-frame" title="Beyond Presence interview avatar" allow="camera; microphone; fullscreen" allowfullscreen></iframe>
+      </div>
+      <div class="video-interview-footer">
+        <span>Enable your microphone and camera in the video when prompted.</span>
+        <button class="button video-end-button" type="button" id="end-video">End interview</button>
+      </div>
+    </div>
+  `);
+  document.getElementById("end-video").onclick = endVideoInterview;
+  try {
+    const data = await api(`/api/v1/interviews/${state.sessionId}/avatar-session`, {method:"POST"});
+    const status = document.getElementById("avatar-status");
+    const frame = document.getElementById("avatar-frame");
+    if (data.available && frame) {
+      frame.src = data.url;
+      if (status) status.textContent = data.message;
+    } else if (status) {
+      status.textContent = data.message || "The video interviewer is unavailable.";
+    }
+  } catch (error) {
+    const status = document.getElementById("avatar-status");
+    if (status) status.textContent = `Video interview unavailable: ${error.message}`;
+  }
+}
+
+async function endVideoInterview() {
+  if (busy) return;
+  busy = true;
+  app.innerHTML = card(`<span class="step">Finishing</span><h2>Ending your interview</h2><p class="lead">Please wait while we save the session.</p>`);
+  try {
+    await api(`/api/v1/interviews/${state.sessionId}/complete`, {method:"POST"});
+    await resultsScreen();
+  } catch (error) {
+    app.innerHTML = card(`<h2>Could not end the interview</h2><div class="status error">${escapeHtml(error.message)}</div><div class="actions"><button class="button" id="retry-end">Try again</button></div>`);
+    document.getElementById("retry-end").onclick = endVideoInterview;
+  } finally {
+    busy = false;
   }
 }
 
@@ -596,6 +636,22 @@ async function completeScreen() {
 
 async function resultsScreen() {
   try {
+    const session = await api(`/api/v1/interviews/${state.sessionId}`);
+    state.mode = session.mode;
+    if (session.mode === "video") {
+      app.innerHTML=card(`
+        <span class="step">Video interview complete</span>
+        <h2>Thanks for practicing</h2>
+        <div class="status" role="status">Results are not available in the free version.</div>
+        <div class="actions"><button class="button" id="another">Start another practice</button><button class="button secondary" id="delete">Delete this session</button></div>
+      `);
+      document.getElementById("another").onclick=()=>{state={};save();setWelcome();};
+      document.getElementById("delete").onclick=async()=>{
+        if(!confirm("Delete this session and associated personal data?")) return;
+        try {await api(`/api/v1/sessions/${state.sessionId}`,{method:"DELETE"});state={};save();setWelcome();loadInterviewHistory();} catch(error){alert(error.message);}
+      };
+      return;
+    }
     const result=await api(`/api/v1/interviews/${state.sessionId}/results`);
     const categoryHtml=Object.entries(result.categories).map(([name,score]) => `<div class="category"><strong>${escapeHtml(score.toFixed(1))}</strong><div>${escapeHtml(name)}</div></div>`).join("");
     const questions=result.question_feedback.map(item=>`

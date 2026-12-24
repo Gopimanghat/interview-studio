@@ -1,6 +1,6 @@
 # AI Interview Practice Platform
 
-A FastAPI and JavaScript MVP for resume-aware interview practice. It supports the complete text interview journey, deterministic fallback responses without API keys, Groq integration for AI analysis, and a Beyond Presence adapter for video when configured.
+A FastAPI and JavaScript MVP for resume-aware interview practice. It supports the complete text interview journey, deterministic fallback responses without API keys, Groq integration for AI analysis, and a Beyond Presence adapter for video when configured. Video interviews do not save transcript answers; their result page displays that results are unavailable in the free version.
 
 ## Conversational onboarding
 

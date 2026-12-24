@@ -61,6 +61,17 @@ input:focus, textarea:focus, button:focus-visible { outline: 3px solid rgba(47,1
 .avatar-panel iframe { border: 0; width: 100%; flex: 1; min-height: 320px; background: #1f332c; }
 .avatar-loading { padding: 12px 16px; }
 .permission-note { font-size: 14px; margin: 10px 0; }
+.video-interview-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.video-interview-heading h2 { margin: 4px 0 0; font-size: clamp(25px, 3vw, 34px); }
+.video-live-label { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid #dce4ee; border-radius: 999px; color: #53647a; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+.video-live-label span { width: 8px; height: 8px; border-radius: 50%; background: #37a36b; }
+.video-interview-card .video-avatar-panel { height: clamp(400px, 54vh, 520px); min-height: 400px; margin-top: 14px; }
+.video-interview-card .video-avatar-panel iframe { min-height: 0; }
+.video-interview-card .avatar-loading { flex: 0 0 auto; padding: 8px 14px; background: #edf1f5; color: #263b56; font-size: 12px; }
+.video-interview-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
+.video-interview-footer > span { color: #66758a; font-size: 13px; line-height: 1.5; }
+.video-end-button { flex: 0 0 auto; background: #a33c32; }
+.video-end-button:hover { background: #862f28; }
 .score-hero { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: center; }
 .score-ring { width: 170px; height: 170px; border-radius: 50%; background: conic-gradient(var(--green) var(--score), #e2e7e1 0); display: grid; place-items: center; }
 .score-ring::before { content: ""; grid-area: 1/1; width: 132px; height: 132px; border-radius: 50%; background: var(--paper); }
@@ -226,4 +237,10 @@ body { background: #f5f7fa; }
   .sidebar-toggle span { height: 2px; border-radius: 2px; background: #263b56; }
   .mobile-brand { display: flex; align-items: center; gap: 8px; color: #14243a; }
   .mobile-brand .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: #14243a; color: #fff; font-size: 10px; }
+}
+@media (max-width: 720px) {
+  .video-interview-heading h2 { font-size: 25px; }
+  .video-interview-card .video-avatar-panel { height: clamp(380px, 52vh, 460px); min-height: 380px; }
+  .video-interview-footer { align-items: stretch; flex-direction: column; gap: 10px; }
+  .video-end-button { width: 100%; }
 }

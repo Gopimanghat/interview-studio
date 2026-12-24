@@ -171,7 +171,7 @@ async def create_interview(payload: InterviewCreate, db: Session = Depends(get_w
         provider_status = await BeyondPresenceService().status()
         if not provider_status["available"]:
             raise HTTPException(status_code=409, detail=provider_status["message"])
-    count = min(get_settings().max_interview_questions, 6)
+    count = 0 if payload.mode == "video" else min(get_settings().max_interview_questions, 6)
     session = InterviewSession(
         id=new_id("session"),
         candidate_id=candidate.id,
@@ -183,20 +183,21 @@ async def create_interview(payload: InterviewCreate, db: Session = Depends(get_w
     )
     db.add(session)
     db.flush()
-    profile = ResumeProfile.model_validate(resume.structured_profile)
-    try:
-        items = await QuestionGenerator().generate(candidate.target_role, profile, count)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Question generation failed. Please retry. {exc}") from exc
-    for item in items:
-        db.add(InterviewQuestion(
-            id=new_id("question"),
-            session_id=session.id,
-            question_number=int(item["question_number"]),
-            question_text=item["question_text"],
-            category=item["category"],
-            competency=item["competency"],
-        ))
+    if payload.mode == "text":
+        profile = ResumeProfile.model_validate(resume.structured_profile)
+        try:
+            items = await QuestionGenerator().generate(candidate.target_role, profile, count)
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Question generation failed. Please retry. {exc}") from exc
+        for item in items:
+            db.add(InterviewQuestion(
+                id=new_id("question"),
+                session_id=session.id,
+                question_number=int(item["question_number"]),
+                question_text=item["question_text"],
+                category=item["category"],
+                competency=item["competency"],
+            ))
     db.commit()
     db.refresh(session)
     return build_session_response(db, session)
@@ -291,6 +292,14 @@ async def complete_session(session_id: str, db: Session = Depends(get_work_db), 
     if not session:
         raise HTTPException(status_code=404, detail="Interview session not found")
     authorize_session(db, session, access)
+    if session.mode == "video":
+        if session.status != "completed":
+            session.status = "completed"
+            session.completed_at = datetime.now(timezone.utc)
+            _touch_session(db, session)
+            db.commit()
+        db.refresh(session)
+        return build_session_response(db, session)
     session.status = "evaluating"
     _touch_session(db, session)
     db.commit()

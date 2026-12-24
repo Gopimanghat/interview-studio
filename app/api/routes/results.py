@@ -21,6 +21,8 @@ def get_results(session_id: str, db: Session = Depends(get_work_db), access: Acc
     authorize_candidate(candidate, access)
     if session.status != "completed":
         raise HTTPException(status_code=409, detail="Interview evaluation is not complete")
+    if session.mode == "video":
+        raise HTTPException(status_code=409, detail="Results are not available in the free version.")
     evaluations = db.query(Evaluation).filter(
         Evaluation.session_id == session_id,
         Evaluation.question_id.is_not(None),
