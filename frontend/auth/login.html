@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | Interview Studio</title>
+  <link rel="stylesheet" href="/auth/auth.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-preview">
+      <a class="auth-brand" href="/"><span class="auth-logo">IS</span><span>Interview Studio</span></a>
+      <div class="auth-copy"><h1>Welcome Back.</h1><p>Continue your interview preparation and take the next step toward your career goals.</p><div class="auth-product" aria-label="Interview Studio product preview"></div></div>
+      <div class="auth-statement">Prepare smarter. Interview with confidence.</div>
+    </section>
+    <section class="auth-form-side">
+      <div class="auth-card">
+        <span class="auth-kicker">Your account</span><h2>Sign in to your account</h2>
+        <p class="auth-description">Return to your personalized interview practice.</p>
+        <div id="auth-error" class="auth-error" role="alert"></div>
+        <form id="login-form">
+          <div class="auth-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+          <div class="auth-field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-password-toggle="password">Show</button></div></div>
+          <button class="auth-button" id="login-button" type="submit">Sign In</button>
+        </form>
+        <button class="auth-button auth-secondary" id="demo-button" type="button">Try Demo</button>
+        <p class="auth-links">Demo sessions are temporary. Resume and interview data are cleaned up automatically.</p>
+        <p class="auth-links">Don't have an account? <a href="/signup">Create one</a></p>
+      </div>
+    </section>
+  </main>
+  <script src="/auth/auth.js"></script>
+  <script>
+    authPage.setPasswordToggles();
+    const error = document.getElementById("auth-error");
+    document.getElementById("login-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const button = document.getElementById("login-button");
+      button.disabled = true; button.textContent = "Signing in...";
+      error.textContent = "";
+      try {
+        const token = await authPage.csrf();
+        await authPage.api("/api/v1/auth/login", {method:"POST", headers:{"Content-Type":"application/json","X-CSRF-Token":token}, body:JSON.stringify({email:form.get("email"),password:form.get("password")})});
+        location.href = "/app";
+      } catch (exception) { error.textContent = exception.message; button.disabled=false; button.textContent="Sign In"; }
+    });
+    document.getElementById("demo-button").addEventListener("click", event => authPage.startDemo(event.currentTarget, error));
+  </script>
+</body>
+</html>
