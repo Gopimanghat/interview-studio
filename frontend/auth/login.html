@@ -42,7 +42,7 @@
       try {
         const token = await authPage.csrf();
         await authPage.api("/api/v1/auth/login", {method:"POST", headers:{"Content-Type":"application/json","X-CSRF-Token":token}, body:JSON.stringify({email:form.get("email"),password:form.get("password")})});
-        location.href = "/app";
+        location.replace("/app");
       } catch (exception) { error.textContent = exception.message; button.disabled=false; button.textContent="Sign In"; }
     });
     document.getElementById("demo-button").addEventListener("click", event => authPage.startDemo(event.currentTarget, error));

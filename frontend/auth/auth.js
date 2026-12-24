@@ -33,7 +33,7 @@ async function startDemo(button, errorElement) {
     });
     sessionStorage.removeItem("interviewPointer");
     localStorage.removeItem("interviewState");
-    location.href = "/app";
+    location.replace("/app");
   } catch (error) {
     errorElement.textContent = error.message;
     button.disabled = false;

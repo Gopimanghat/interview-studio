@@ -89,6 +89,8 @@ async def protect_application_routes(request: Request, call_next):
     if path == "/app" or path.startswith("/app/"):
         if not has_valid_session(request):
             return RedirectResponse(url="/login", status_code=302)
+    if path in ("/login", "/signup") and has_valid_session(request):
+        return RedirectResponse(url="/app", status_code=302)
     return await call_next(request)
 
 
