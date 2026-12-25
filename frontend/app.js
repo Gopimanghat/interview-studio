@@ -15,7 +15,7 @@ async function renderSessionSidebar() {
     const status = await api("/api/v1/auth/me");
     const sidebar = document.getElementById("studio-sidebar");
     sidebar.innerHTML = `
-      <div class="sidebar-brand"><span class="brand-mark">AI</span><div><strong>Interview Studio</strong><small>${status.mode === "demo" ? "Demo workspace" : "Practice workspace"}</small></div></div>
+      <div class="sidebar-brand"><span class="brand-mark">IS</span><div><strong>Interview Studio</strong><small>${status.mode === "demo" ? "Demo workspace" : "Practice workspace"}</small></div></div>
       ${status.mode === "demo"
         ? `<button class="new-interview-button" type="button" id="new-interview" disabled>Demo interview</button>`
         : `<button class="new-interview-button" type="button" id="new-interview"><span aria-hidden="true">+</span> New Interview</button>
@@ -23,15 +23,15 @@ async function renderSessionSidebar() {
            <div class="history-list" id="history-list"><div class="history-loading">Loading history...</div></div>`}
       <div class="sidebar-profile">
         ${status.mode === "demo"
-          ? `<div class="profile-avatar">DE</div><div class="profile-copy"><strong>Demo mode</strong><small>Temporary session</small></div>`
-          : `<div class="profile-avatar">${escapeHtml(status.user.full_name).split(/\s+/).map(part => part[0]).join("").slice(0,2).toUpperCase()}</div><div class="profile-copy"><strong>${escapeHtml(status.user.full_name)}</strong><small>${escapeHtml(status.user.email)}</small></div>`}
+        ? `<div class="profile-avatar">DE</div><div class="profile-copy"><strong>Demo mode</strong><small>Temporary session</small></div>`
+        : `<div class="profile-avatar">${escapeHtml(status.user.full_name).split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase()}</div><div class="profile-copy"><strong>${escapeHtml(status.user.full_name)}</strong><small>${escapeHtml(status.user.email)}</small></div>`}
         <button class="sidebar-logout" type="button" id="auth-logout" title="${status.mode === "demo" ? "Finish demo" : "Log out"}" aria-label="${status.mode === "demo" ? "Finish demo" : "Log out"}">
           <span aria-hidden="true">↗</span>
         </button>
       </div>`;
     document.getElementById("auth-logout").addEventListener("click", async () => {
       try {
-        await api("/api/v1/auth/logout", {method:"POST"});
+        await api("/api/v1/auth/logout", { method: "POST" });
       } finally {
         sessionStorage.removeItem("interviewPointer");
         localStorage.removeItem("interviewState");
@@ -58,7 +58,7 @@ async function loadInterviewHistory() {
     }
     list.innerHTML = interviewHistory.map(item => {
       const status = item.status === "completed" ? "Completed" : ["in_progress", "evaluating"].includes(item.status) ? "In progress" : "Not started";
-      const date = new Date(item.updated_at).toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"});
+      const date = new Date(item.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
       const selected = state.sessionId === item.id ? " selected" : "";
       return `<button class="history-item${selected}" type="button" data-history-id="${escapeHtml(item.id)}">
         <span class="history-item-top"><strong>${escapeHtml(item.target_role || "Interview")}</strong><span class="history-delete" data-delete-id="${escapeHtml(item.id)}" role="button" tabindex="0" title="Delete interview" aria-label="Delete interview">×</span></span>
@@ -96,7 +96,7 @@ async function openHistoryItem(sessionId) {
       resumeId: detail.resume?.id,
       sessionId: detail.session.id,
       mode: detail.session.mode,
-      answers: detail.questions.filter(item => item.answer).map(item => ({number:item.question_number,text:item.answer}))
+      answers: detail.questions.filter(item => item.answer).map(item => ({ number: item.question_number, text: item.answer }))
     };
     save();
     closeSidebar();
@@ -114,7 +114,7 @@ async function openHistoryItem(sessionId) {
 async function deleteHistoryItem(sessionId) {
   if (!window.confirm("Delete this interview permanently? Your other interviews will remain saved.")) return;
   try {
-    await api(`/api/v1/sessions/${sessionId}`, {method:"DELETE"});
+    await api(`/api/v1/sessions/${sessionId}`, { method: "DELETE" });
     if (state.sessionId === sessionId) {
       state = {};
       save();
@@ -163,7 +163,7 @@ function loadState() {
 let state = loadState();
 let busy = false;
 const welcomeMessage = "Hi! Welcome to Interview Studio. Let's get started. What's your name?";
-const onboarding = {step: "name", messages: [], typing: false, videoAvailabilityLoading: false, error: "", profile: null, warning: null};
+const onboarding = { step: "name", messages: [], typing: false, videoAvailabilityLoading: false, error: "", profile: null, warning: null };
 
 function save() {
   const pointer = {};
@@ -182,24 +182,24 @@ async function api(url, options = {}) {
   const method = (options.method || "GET").toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     const token = await ensureCsrf();
-    options.headers = {...(options.headers || {}), "X-CSRF-Token": token};
+    options.headers = { ...(options.headers || {}), "X-CSRF-Token": token };
   }
   const response = await fetch(url, options);
   let data = {};
-  try { data = await response.json(); } catch (_) {}
+  try { data = await response.json(); } catch (_) { }
   if (!response.ok) throw new Error(data.detail || "The request failed. Please try again.");
   return data;
 }
 
 function pushMessage(role, text) {
-  onboarding.messages.push({role, text});
+  onboarding.messages.push({ role, text });
 }
 
 function renderOnboarding() {
-  const step = {name: 1, recover: 1, role: 2, resume: 3, mode: 4, done: 4}[onboarding.step];
+  const step = { name: 1, recover: 1, role: 2, resume: 3, mode: 4, done: 4 }[onboarding.step];
   const messages = onboarding.messages.map(message => `
     <div class="chat-message ${message.role === "user" ? "user-message" : "ai-message"}">
-      <span class="chat-avatar">${message.role === "user" ? "YOU" : "AI"}</span>
+      <span class="chat-avatar">${message.role === "user" ? "YOU" : "IS"}</span>
       <p>${escapeHtml(message.text)}</p>
     </div>
   `).join("");
@@ -240,19 +240,22 @@ function renderOnboarding() {
       <button class="button send-button" type="submit" ${busy ? "disabled" : ""}>${busy ? "Analyzing..." : "Upload resume"}</button>
     </form>
   ` : onboarding.step === "mode" ? modeOptions
-  : `<div class="chat-composer"><div class="status">Preparing your interview...</div></div>`;
+    : `<div class="chat-composer"><div class="status">Preparing your interview...</div></div>`;
 
   app.innerHTML = `
     <section class="onboarding-card" aria-label="Interview onboarding">
       <header class="chat-header">
-        <div class="chat-assistant-mark" aria-hidden="true">AI</div>
-        <div class="chat-heading"><strong>Interview Studio</strong><span>Your AI interview coach</span></div>
+        <div class="chat-assistant-mark" aria-hidden="true">IS</div>
+        <div class="chat-heading"><strong>Interview Studio</strong><span>Your interview coach</span></div>
+        <div class="chat-progress" aria-hidden="true"><span>✦</span></div>
+        <!--
         <div class="chat-progress"><span>Step ${step} of 4</span><div class="progress"><div class="progress-bar" style="width:${step * 25}%"></div></div></div>
+        -->
       </header>
       <div class="chat-history" id="chat-history" aria-live="polite">
         ${messages}
-        ${onboarding.videoAvailabilityLoading ? `<div class="chat-message ai-message"><span class="chat-avatar">AI</span><p>Checking which interview modes are available...</p></div>` : ""}
-        ${onboarding.typing && !onboarding.videoAvailabilityLoading ? `<div class="chat-message ai-message typing-message"><span class="chat-avatar">AI</span><p aria-label="AI is typing"><i></i><i></i><i></i></p></div>` : ""}
+        ${onboarding.videoAvailabilityLoading ? `<div class="chat-message ai-message"><span class="chat-avatar">IS</span><p>Checking which interview modes are available...</p></div>` : ""}
+        ${onboarding.typing && !onboarding.videoAvailabilityLoading ? `<div class="chat-message ai-message typing-message"><span class="chat-avatar">IS</span><p aria-label="IS is typing"><i></i><i></i><i></i></p></div>` : ""}
         ${onboarding.uploadStatus ? `<div class="status chat-notice">${escapeHtml(onboarding.uploadStatus)}</div>` : ""}
         ${onboarding.warning ? `<div class="status chat-notice">${escapeHtml(onboarding.warning)}</div>` : ""}
       </div>
@@ -310,8 +313,8 @@ async function submitName(event) {
   try {
     const candidate = await api("/api/v1/candidates/draft", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({name})
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name })
     });
     state.candidateId = candidate.id;
     save();
@@ -343,8 +346,8 @@ async function submitRole(event) {
   try {
     const candidate = await api(`/api/v1/candidates/${state.candidateId}`, {
       method: "PATCH",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({target_role: targetRole})
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target_role: targetRole })
     });
     pushMessage("user", candidate.target_role);
     pushMessage("ai", "Great! Now please upload your resume so I can personalize your interview questions.");
@@ -381,7 +384,7 @@ async function submitResume(event) {
   onboarding.uploadStatus = "Uploading and analyzing your resume...";
   renderOnboarding();
   try {
-    const resume = await api("/api/v1/resumes/upload", {method: "POST", body: formData});
+    const resume = await api("/api/v1/resumes/upload", { method: "POST", body: formData });
     state.resumeId = resume.id;
     save();
     onboarding.profile = resume.profile;
@@ -430,13 +433,13 @@ async function selectInterviewMode(mode) {
   try {
     const session = await api("/api/v1/interviews", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({candidate_id: state.candidateId, resume_id: state.resumeId, mode})
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ candidate_id: state.candidateId, resume_id: state.resumeId, mode })
     });
     state.sessionId = session.id;
     state.mode = mode;
     save();
-    await api(`/api/v1/interviews/${session.id}/start`, {method: "POST"});
+    await api(`/api/v1/interviews/${session.id}/start`, { method: "POST" });
     loadInterviewHistory();
     pushMessage("ai", "Perfect! Let's begin your interview.");
     onboarding.step = "done";
@@ -453,7 +456,7 @@ async function selectInterviewMode(mode) {
       onboarding.messages.pop();
       onboarding.error = error.message;
       onboarding.step = "mode";
-      onboarding.avatarStatus = onboarding.avatarStatus || {available: false, message: "Video availability has not been verified."};
+      onboarding.avatarStatus = onboarding.avatarStatus || { available: false, message: "Video availability has not been verified." };
       renderOnboarding();
     }
   } finally {
@@ -463,7 +466,7 @@ async function selectInterviewMode(mode) {
 }
 
 function setWelcome() {
-  onboarding.messages = [{role: "ai", text: welcomeMessage}];
+  onboarding.messages = [{ role: "ai", text: welcomeMessage }];
   onboarding.step = "name";
   renderOnboarding();
 }
@@ -475,22 +478,22 @@ async function resumeOnboarding() {
     candidate = await api(`/api/v1/candidates/${state.candidateId}`);
   } catch (error) {
     onboarding.error = error.message;
-    onboarding.messages = [{role: "ai", text: welcomeMessage}];
+    onboarding.messages = [{ role: "ai", text: welcomeMessage }];
     onboarding.step = "recover";
     renderOnboarding();
     return;
   }
-  onboarding.messages = [{role: "ai", text: welcomeMessage}, {role: "user", text: candidate.name}];
+  onboarding.messages = [{ role: "ai", text: welcomeMessage }, { role: "user", text: candidate.name }];
   if (!candidate.target_role) {
-    onboarding.messages.push({role: "ai", text: `Nice to meet you, ${candidate.name}! Which job role are you preparing for?`});
+    onboarding.messages.push({ role: "ai", text: `Nice to meet you, ${candidate.name}! Which job role are you preparing for?` });
     onboarding.step = "role";
     renderOnboarding();
     return;
   }
   onboarding.messages.push(
-    {role: "ai", text: `Nice to meet you, ${candidate.name}! Which job role are you preparing for?`},
-    {role: "user", text: candidate.target_role},
-    {role: "ai", text: "Great! Now please upload your resume so I can personalize your interview questions."}
+    { role: "ai", text: `Nice to meet you, ${candidate.name}! Which job role are you preparing for?` },
+    { role: "user", text: candidate.target_role },
+    { role: "ai", text: "Great! Now please upload your resume so I can personalize your interview questions." }
   );
   if (!state.resumeId) {
     onboarding.step = "resume";
@@ -502,9 +505,9 @@ async function resumeOnboarding() {
     onboarding.profile = resume.profile;
     onboarding.warning = resume.warning;
     onboarding.messages.push(
-      {role: "user", text: `Uploaded ${resume.original_filename}`},
-      {role: "ai", text: "Your resume has been uploaded successfully!"},
-      {role: "ai", text: "How would you like to practice your interview?"}
+      { role: "user", text: `Uploaded ${resume.original_filename}` },
+      { role: "ai", text: "Your resume has been uploaded successfully!" },
+      { role: "ai", text: "How would you like to practice your interview?" }
     );
     onboarding.step = "mode";
     await checkVideoAvailability();
@@ -545,28 +548,28 @@ async function interviewScreen() {
   document.getElementById("answer-form").addEventListener("submit", async event => {
     event.preventDefault();
     if (busy) return;
-    busy=true;
+    busy = true;
     const text = new FormData(event.currentTarget).get("answer").trim();
     if (!text) {
       document.getElementById("message").innerHTML = `<div class="status error">Please enter an answer.</div>`;
-      busy=false; return;
+      busy = false; return;
     }
     const button = document.getElementById("submit-answer");
-    button.disabled=true;
+    button.disabled = true;
     try {
       await api(`/api/v1/interviews/${state.sessionId}/answers`, {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({question_id:question.id,answer_text:text})
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question_id: question.id, answer_text: text })
       });
-      answers.push({number:question.question_number,text});
-      state.answers=answers; save();
+      answers.push({ number: question.question_number, text });
+      state.answers = answers; save();
       const updated = await api(`/api/v1/interviews/${state.sessionId}`);
       if (updated.answered_count >= updated.question_count) completeScreen();
       else interviewScreen();
     } catch (error) {
-      document.getElementById("message").innerHTML=`<div class="status error">${escapeHtml(error.message)}</div>`;
-      button.disabled=false;
-    } finally { busy=false; }
+      document.getElementById("message").innerHTML = `<div class="status error">${escapeHtml(error.message)}</div>`;
+      button.disabled = false;
+    } finally { busy = false; }
   });
   document.getElementById("end").onclick = async () => {
     if (!window.confirm("End this interview now and evaluate the answers submitted so far?")) return;
@@ -593,7 +596,7 @@ async function videoInterviewScreen() {
   `);
   document.getElementById("end-video").onclick = endVideoInterview;
   try {
-    const data = await api(`/api/v1/interviews/${state.sessionId}/avatar-session`, {method:"POST"});
+    const data = await api(`/api/v1/interviews/${state.sessionId}/avatar-session`, { method: "POST" });
     const status = document.getElementById("avatar-status");
     const frame = document.getElementById("avatar-frame");
     if (data.available && frame) {
@@ -613,7 +616,7 @@ async function endVideoInterview() {
   busy = true;
   app.innerHTML = card(`<span class="step">Finishing</span><h2>Ending your interview</h2><p class="lead">Please wait while we save the session.</p>`);
   try {
-    await api(`/api/v1/interviews/${state.sessionId}/complete`, {method:"POST"});
+    await api(`/api/v1/interviews/${state.sessionId}/complete`, { method: "POST" });
     await resultsScreen();
   } catch (error) {
     app.innerHTML = card(`<h2>Could not end the interview</h2><div class="status error">${escapeHtml(error.message)}</div><div class="actions"><button class="button" id="retry-end">Try again</button></div>`);
@@ -624,13 +627,13 @@ async function endVideoInterview() {
 }
 
 async function completeScreen() {
-  app.innerHTML=card(`<span class="step">Finalizing</span><h2>Evaluating your answers</h2><p class="lead">Please wait while we calculate rubric-based practice feedback.</p><div class="status" id="complete-status">Saving evaluation...</div>`);
+  app.innerHTML = card(`<span class="step">Finalizing</span><h2>Evaluating your answers</h2><p class="lead">Please wait while we calculate rubric-based practice feedback.</p><div class="status" id="complete-status">Saving evaluation...</div>`);
   try {
-    await api(`/api/v1/interviews/${state.sessionId}/complete`, {method:"POST"});
+    await api(`/api/v1/interviews/${state.sessionId}/complete`, { method: "POST" });
     resultsScreen();
   } catch (error) {
-    app.innerHTML=card(`<h2>Evaluation needs a retry</h2><p class="lead">${escapeHtml(error.message)} Your submitted answers are saved.</p><div class="actions"><button class="button" id="retry">Retry evaluation</button></div>`);
-    document.getElementById("retry").onclick=completeScreen;
+    app.innerHTML = card(`<h2>Evaluation needs a retry</h2><p class="lead">${escapeHtml(error.message)} Your submitted answers are saved.</p><div class="actions"><button class="button" id="retry">Retry evaluation</button></div>`);
+    document.getElementById("retry").onclick = completeScreen;
   }
 }
 
@@ -639,50 +642,50 @@ async function resultsScreen() {
     const session = await api(`/api/v1/interviews/${state.sessionId}`);
     state.mode = session.mode;
     if (session.mode === "video") {
-      app.innerHTML=card(`
+      app.innerHTML = card(`
         <span class="step">Video interview complete</span>
         <h2>Thanks for practicing</h2>
         <div class="status" role="status">Results are not available in the free version.</div>
         <div class="actions"><button class="button" id="another">Start another practice</button><button class="button secondary" id="delete">Delete this session</button></div>
       `);
-      document.getElementById("another").onclick=()=>{state={};save();setWelcome();};
-      document.getElementById("delete").onclick=async()=>{
-        if(!confirm("Delete this session and associated personal data?")) return;
-        try {await api(`/api/v1/sessions/${state.sessionId}`,{method:"DELETE"});state={};save();setWelcome();loadInterviewHistory();} catch(error){alert(error.message);}
+      document.getElementById("another").onclick = () => { state = {}; save(); setWelcome(); };
+      document.getElementById("delete").onclick = async () => {
+        if (!confirm("Delete this session and associated personal data?")) return;
+        try { await api(`/api/v1/sessions/${state.sessionId}`, { method: "DELETE" }); state = {}; save(); setWelcome(); loadInterviewHistory(); } catch (error) { alert(error.message); }
       };
       return;
     }
-    const result=await api(`/api/v1/interviews/${state.sessionId}/results`);
-    const categoryHtml=Object.entries(result.categories).map(([name,score]) => `<div class="category"><strong>${escapeHtml(score.toFixed(1))}</strong><div>${escapeHtml(name)}</div></div>`).join("");
-    const questions=result.question_feedback.map(item=>`
+    const result = await api(`/api/v1/interviews/${state.sessionId}/results`);
+    const categoryHtml = Object.entries(result.categories).map(([name, score]) => `<div class="category"><strong>${escapeHtml(score.toFixed(1))}</strong><div>${escapeHtml(name)}</div></div>`).join("");
+    const questions = result.question_feedback.map(item => `
       <div class="question-result"><strong>Q${item.question_number}: ${escapeHtml(item.question)}</strong>
       <p>Practice score: ${item.score}/100</p><p>${escapeHtml(item.feedback)}</p></div>`).join("");
-    app.innerHTML=card(`
+    app.innerHTML = card(`
       <span class="step">${result.is_partial ? "Partial practice report" : "Practice report"}</span>
-      <div class="score-hero"><div class="score-ring" style="--score:${Math.min(100,result.overall_score)*3.6}deg"><span>${Math.round(result.overall_score)}</span></div>
+      <div class="score-hero"><div class="score-ring" style="--score:${Math.min(100, result.overall_score) * 3.6}deg"><span>${Math.round(result.overall_score)}</span></div>
       <div><h2 style="margin-bottom:6px">${result.score_label}</h2><p class="lead">${escapeHtml(result.disclaimer)}</p></div></div>
       <h3>Category scores</h3><div class="category-grid">${categoryHtml}</div>
       <div class="feedback-grid">
-        <div class="feedback-list"><strong>Strengths</strong><ul>${result.strengths.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
-        <div class="feedback-list"><strong>Areas to improve</strong><ul>${result.improvements.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+        <div class="feedback-list"><strong>Strengths</strong><ul>${result.strengths.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+        <div class="feedback-list"><strong>Areas to improve</strong><ul>${result.improvements.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
       </div>
       <h3>Question feedback</h3>${questions}
-      <div class="feedback-list"><strong>Suggested topics to practise</strong><ul>${result.suggested_topics.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+      <div class="feedback-list"><strong>Suggested topics to practise</strong><ul>${result.suggested_topics.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
       <div class="actions"><button class="button" id="another">Start another practice</button><button class="button secondary" id="delete">Delete this session</button></div>
     `);
-    document.getElementById("another").onclick=()=>{state={};save();setWelcome();};
-    document.getElementById("delete").onclick=async()=>{
-      if(!confirm("Delete this session and associated personal data?")) return;
-      try {await api(`/api/v1/sessions/${state.sessionId}`,{method:"DELETE"});state={};save();setWelcome();loadInterviewHistory();} catch(error){alert(error.message);}
+    document.getElementById("another").onclick = () => { state = {}; save(); setWelcome(); };
+    document.getElementById("delete").onclick = async () => {
+      if (!confirm("Delete this session and associated personal data?")) return;
+      try { await api(`/api/v1/sessions/${state.sessionId}`, { method: "DELETE" }); state = {}; save(); setWelcome(); loadInterviewHistory(); } catch (error) { alert(error.message); }
     };
-  } catch(error) {
-    app.innerHTML=card(`<h2>Results unavailable</h2><div class="status error">${escapeHtml(error.message)}</div><div class="actions"><button class="button" onclick="location.reload()">Retry</button></div>`);
+  } catch (error) {
+    app.innerHTML = card(`<h2>Results unavailable</h2><div class="status error">${escapeHtml(error.message)}</div><div class="actions"><button class="button" onclick="location.reload()">Retry</button></div>`);
   }
 }
 
 if (state.sessionId) {
-  api(`/api/v1/interviews/${state.sessionId}`).then(session=>{
-    if(session.status==="completed") resultsScreen();
+  api(`/api/v1/interviews/${state.sessionId}`).then(session => {
+    if (session.status === "completed") resultsScreen();
     else interviewScreen();
   }).catch(error => {
     app.innerHTML = card(`<h2>Interview unavailable</h2><div class="status error">${escapeHtml(error.message)}</div><div class="actions"><button class="button" onclick="location.reload()">Retry</button></div>`);

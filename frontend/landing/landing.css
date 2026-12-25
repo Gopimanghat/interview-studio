@@ -47,10 +47,8 @@ body.landing-page .landing-logo svg { width: 29px; height: 29px; }
 body.landing-page .landing-brand-name { color: var(--landing-navy); font-size: 16px; font-weight: 450; letter-spacing: -.035em; }
 body.landing-page .landing-brand-name strong { font-weight: 750; }
 body.landing-page .landing-nav { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 3vw, 38px); margin-left: auto; }
-body.landing-page .landing-nav a,
-body.landing-page .landing-footer-nav a { color: var(--landing-deep); font-size: 13px; font-weight: 550; transition: color .18s ease; }
-body.landing-page .landing-nav a:hover,
-body.landing-page .landing-footer-nav a:hover { color: var(--landing-muted); }
+body.landing-page .landing-nav a { color: var(--landing-deep); font-size: 13px; font-weight: 550; transition: color .18s ease; }
+body.landing-page .landing-nav a:hover { color: var(--landing-muted); }
 body.landing-page .landing-button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 11px; padding: 0 20px; border: 1px solid transparent; font-size: 13px; font-weight: 650; letter-spacing: .005em; transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
 body.landing-page .landing-button:hover { transform: translateY(-1px); }
 body.landing-page .landing-button svg { width: 18px; height: 18px; }
@@ -217,12 +215,8 @@ body.landing-page .landing-final-cta p:last-child { margin-bottom: 0; color: var
 body.landing-page .landing-button-light { flex: 0 0 auto; color: var(--landing-navy); background: var(--landing-soft); }
 body.landing-page .landing-button-light:hover { color: var(--landing-white); border-color: rgba(245, 247, 250, .65); background: transparent; }
 
-body.landing-page .landing-footer { background: var(--landing-white); }
-body.landing-page .landing-footer-main { display: flex; justify-content: space-between; gap: 50px; padding-block: 42px 35px; }
-body.landing-page .landing-footer-brand p { max-width: 280px; margin: 12px 0 0; color: var(--landing-muted); font-size: 11px; line-height: 1.7; }
-body.landing-page .landing-footer-nav { display: flex; align-items: flex-start; gap: clamp(18px, 3vw, 37px); padding-top: 11px; }
-body.landing-page .landing-footer-nav a { font-size: 11px; }
-body.landing-page .landing-footer-bottom { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid var(--landing-line); color: var(--landing-muted); font-size: 9px; }
+body.landing-page .landing-footer { border-top: 1px solid var(--landing-line); background: var(--landing-white); }
+body.landing-page .landing-footer-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 15px; color: var(--landing-muted); font-size: 10px; }
 
 body.landing-page.landing-enhanced [data-reveal] { opacity: 0; transform: translateY(10px); transition: opacity .55s ease, transform .55s ease; }
 body.landing-page.landing-enhanced [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
@@ -294,8 +288,6 @@ body.landing-page.landing-enhanced [data-reveal].is-visible { opacity: 1; transf
   body.landing-page .landing-about-statement { margin-top: 20px; }
   body.landing-page .landing-final-cta-inner { min-height: 0; align-items: flex-start; flex-direction: column; gap: 24px; padding-block: 60px; }
   body.landing-page .landing-final-cta h2 { font-size: clamp(32px, 7.5vw, 43px); }
-  body.landing-page .landing-footer-main { align-items: flex-start; flex-direction: column; gap: 25px; padding-block: 35px 27px; }
-  body.landing-page .landing-footer-nav { flex-wrap: wrap; gap: 14px 22px; padding-top: 0; }
 }
 
 @media (max-width: 420px) {
@@ -322,7 +314,7 @@ body.landing-page.landing-enhanced [data-reveal].is-visible { opacity: 1; transf
   body.landing-page .landing-mode { padding: 17px; }
   body.landing-page .landing-video-topline { font-size: 6px; }
   body.landing-page .landing-video-status { font-size: 5px; }
-  body.landing-page .landing-footer-bottom { align-items: flex-start; flex-direction: column; justify-content: center; gap: 3px; padding-block: 10px; }
+  body.landing-page .landing-footer-inner { min-height: 68px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
