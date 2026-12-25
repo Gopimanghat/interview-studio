@@ -92,7 +92,7 @@ body.landing-page .landing-session-heading h2 { margin: 4px 0 0; font-size: 16px
 body.landing-page .landing-session-count { color: var(--landing-navy); font-size: 17px; font-weight: 700; letter-spacing: -.04em; }
 body.landing-page .landing-session-count span { color: var(--landing-muted); font-size: 11px; font-weight: 500; }
 body.landing-page .landing-progress-track { height: 3px; margin-bottom: 21px; background: var(--landing-soft); }
-body.landing-page .landing-progress-track span { width: 34%; height: 100%; display: block; background: var(--landing-deep); }
+body.landing-page .landing-progress-track span { width: 50%; height: 100%; display: block; background: var(--landing-deep); }
 body.landing-page .landing-preview-chat { display: grid; gap: 15px; }
 body.landing-page .landing-preview-message { display: flex; align-items: flex-start; gap: 9px; }
 body.landing-page .landing-preview-message > div { min-width: 0; }
@@ -104,9 +104,12 @@ body.landing-page .landing-preview-ai p { max-width: 390px; padding: 11px 13px; 
 body.landing-page .landing-preview-candidate { justify-content: flex-end; }
 body.landing-page .landing-preview-candidate > div { max-width: 88%; text-align: right; }
 body.landing-page .landing-preview-candidate p { padding: 10px 12px; color: var(--landing-white); background: var(--landing-deep); text-align: left; }
+body.landing-page .landing-preview-role-question p { max-width: 390px; }
 body.landing-page .landing-sample-tag { display: inline-block; margin-left: 4px; padding: 1px 4px; border: 1px solid var(--landing-line); font-size: 7px; letter-spacing: .04em; }
 body.landing-page .landing-candidate-avatar { color: var(--landing-white); background: var(--landing-deep); }
 body.landing-page .landing-preview-bottom { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+body.landing-page .landing-role-placeholder { min-height: 43px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 12px; border: 1px solid var(--landing-line); color: var(--landing-deep); font-size: 10px; font-weight: 650; }
+body.landing-page .landing-role-placeholder small { display: block; margin-bottom: 1px; color: var(--landing-muted); font-size: 7px; font-weight: 750; letter-spacing: .08em; }
 body.landing-page .landing-answer-placeholder { min-height: 39px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 12px; border: 1px solid var(--landing-line); color: #8A97A7; font-size: 9px; }
 body.landing-page .landing-send-icon { width: 25px; height: 25px; display: grid; place-items: center; color: var(--landing-white); background: var(--landing-navy); }
 body.landing-page .landing-send-icon svg { width: 15px; height: 15px; }
